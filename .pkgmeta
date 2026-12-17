@@ -1,0 +1,19 @@
+package-as: LayerAnarchyGroups
+
+enable-nolib-creation: no
+
+ignore:
+  - .git
+  - .github
+  - .gitignore
+  - README.md
+  - deploy.bat
+  - docs
+  - reference
+  - scripts
+  - dist
+  - Libs/LibStub/tests
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

@@ -1,0 +1,6 @@
+<Bindings>
+  <Binding name="LAYERANARCHYGROUPS_SWAP" header="LAYERANARCHYGROUPS">LayerAnarchyGroups_Swap()</Binding>
+  <Binding name="LAYERANARCHYGROUPS_TOGGLE">LayerAnarchyGroups_Toggle()</Binding>
+  <Binding name="LAYERANARCHYGROUPS_FOCUS">LayerAnarchyGroups_Focus()</Binding>
+  <Binding name="LAYERANARCHYGROUPS_REINVITE">LayerAnarchyGroups_Reinvite()</Binding>
+</Bindings>

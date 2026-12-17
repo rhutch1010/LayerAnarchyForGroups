@@ -1,0 +1,78 @@
+-- LayerAnarchyGroups: Base English localization catalog (loaded first)
+local _, LA = ...
+
+local L = {
+    ADDON_TITLE = "Layer Anarchy Groups",
+    BINDING_HEADER = "Layer Anarchy Groups",
+    BINDING_SWAP = "Swap layer / Group swap step",
+    BINDING_TOGGLE = "Show or hide",
+    BINDING_FOCUS = "Controller focus",
+    BINDING_REINVITE = "Re-invite saved group",
+
+    -- Group swap chat & status strings
+    GROUP_ANNOUNCE = "[LayerAnarchyGroups] Switching layers! Disbanding briefly — I will re-invite everyone once on the new layer.",
+    GROUP_ERR_INSTANCE_GROUP = "In an instance group",
+    GROUP_STATUS_DISBANDING = "Disbanding (%d left) – click",
+    GROUP_STATUS_KICK_BLOCKED = "Kick blocked – have group leave",
+    GROUP_STATUS_NOT_LEADER = "Not leader – ask group to leave",
+    GROUP_STATUS_LEAVING = "Leaving group...",
+    GROUP_STATUS_SETTLING = "Settling on layer (%ds)...",
+    GROUP_STATUS_BOUNCED = "Bounced back – click Swap",
+    GROUP_STATUS_REINVITING = "Re-inviting (%d/%d back)",
+    GROUP_STATUS_WAITING_RAID = "Party formed – convert to raid",
+    GROUP_STATUS_SAVED_NOTICE = "Saved %d: %s",
+    GROUP_STATUS_WAITING_NOTICE = "Waiting: %s",
+    GROUP_BTN_KICK = "Kick (%d)",
+    GROUP_BTN_LEAVE = "Leave",
+    GROUP_BTN_SWAP_AGAIN = "Swap again",
+    GROUP_BTN_REINVITE = "Re-invite (%d)",
+    GROUP_BTN_REINVITE_NOW = "Invite now (%d)",
+    GROUP_BTN_TO_RAID = "To Raid (%d)",
+    GROUP_BTN_CANCEL = "Cancel",
+    GROUP_BTN_CLEAR = "Clear",
+    GROUP_FLASH_RESTORED = "Group restored (%d)",
+    GROUP_FLASH_CLEARED = "Saved group cleared",
+    GROUP_FLASH_NONE = "No saved group",
+    GROUP_PRINT_SAVED = "Saved %d group member(s). Disbanding before layer swap...",
+    GROUP_PRINT_KICKING = "Removing %d group member(s)...",
+    GROUP_PRINT_KICK_ERR = "Uninvite failed for %s: %s",
+    GROUP_PRINT_KICK_BLOCKED = "WoW Forever blocked addon UninviteUnit (%s). Have teammates leave or kick manually, then click Leave.",
+    GROUP_PRINT_NOT_LEADER = "You are not group leader. Ask teammates to leave, then click Leave.",
+    GROUP_PRINT_SETTLING = "Moved to new layer! Waiting %ds for layer to lock in before re-inviting %d member(s)...",
+    GROUP_PRINT_BOUNCED = "Server bounced you back to the old layer before re-inviting. Click Swap again (saved group kept).",
+    GROUP_PRINT_PULLED_BACK = "Warning: A teammate pulled you back to their layer (usually happens if they are in combat, dead, or hit the hourly zone swap limit).",
+    GROUP_PRINT_REINVITING = "Layer settled! Re-inviting %d saved member(s)...",
+    GROUP_PRINT_CONVERT_RAID = "Converted to raid. Inviting remaining saved members...",
+    GROUP_PRINT_RESTORED = "All %d saved group member(s) rejoined!",
+    GROUP_PRINT_CHAT_FIXED = "Restored default zone channels (/1 General).",
+
+    -- Blizzard Settings options
+    OPT_CATEGORY = "Layer Anarchy Groups",
+    OPT_GROUP_SWAP = "Enable group layer swap",
+    OPT_GROUP_SWAP_TIP = "When clicking Swap while in a party or raid, save member names, disband cleanly, swap layers, and re-invite everyone back.",
+    OPT_GROUP_ANNOUNCE = "Announce swap in party/raid chat",
+    OPT_GROUP_ANNOUNCE_TIP = "Post a short message in party or raid chat before disbanding so teammates know you will re-invite them.",
+    OPT_GROUP_AUTO_REINVITE = "Auto re-invite saved group after swap",
+    OPT_GROUP_AUTO_REINVITE_TIP = "Automatically invite saved members once your new layer settles. You can always click Invite now / Re-invite.",
+    OPT_GROUP_SETTLE = "Re-invite settle delay (seconds)",
+    OPT_GROUP_SETTLE_TIP = "Wait this many seconds solo on the new layer before re-inviting your group so WoW Forever locks your layer and catches host bounce-backs.",
+    OPT_HOST = "Host for others",
+    OPT_HOST_TIP = "Invite players who ask to swap to your layer through LayerSwap, VoidNet, Forever Layer Hop, and AutoLayer.",
+    OPT_AUTO_ACCEPT = "Accept swap invites automatically",
+    OPT_AUTO_ACCEPT_TIP = "Automatically accept incoming host invites during a swap (outside Gamepad UI mode).",
+    OPT_AUTO_LEAVE = "Leave host group automatically",
+    OPT_AUTO_LEAVE_TIP = "Automatically leave the host's group 3 seconds after moving to the new layer.",
+    OPT_SAFE_MODE = "Safe mode (while dead)",
+    OPT_SAFE_MODE_TIP = "While dead, avoid LayerSwap hosts that kick dead guests.",
+    OPT_MINIMAP = "Show minimap button",
+    OPT_MINIMAP_TIP = "Show a minimap icon to toggle Layer Anarchy Groups.",
+    OPT_COMBAT_ERR = "Cannot open Blizzard Settings during combat lockdown.",
+    OPT_UNAVAILABLE = "Blizzard Settings API is unavailable right now.",
+    COMPARTMENT_TIP = "Left-click: Show or hide\nRight-click: Open Blizzard Settings",
+}
+
+LA.L = setmetatable(L, {
+    __index = function(_, key)
+        return tostring(key)
+    end,
+})

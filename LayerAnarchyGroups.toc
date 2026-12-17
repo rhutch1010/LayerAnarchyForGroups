@@ -1,0 +1,29 @@
+## Interface: 16001
+## Title: Layer Anarchy Groups
+## Notes: Standalone WoW Forever group-aware layer switcher across LayerSwap, VoidNet, Forever Layer Hop, and AutoLayer. Saves your party/raid, disbands cleanly, swaps layers, and re-invites everyone back.
+## Author: rhutch1010 (fork of Layer Anarchy by srhinos)
+## Version: @project-version@
+## X-License: GPL-3.0
+## SavedVariables: LayerAnarchyGroupsDB
+## AddonCompartmentFunc: LayerAnarchyGroups_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: LayerAnarchyGroups_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: LayerAnarchyGroups_OnAddonCompartmentLeave
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+Locales\Base.lua
+Core.lua
+Layers.lua
+Stats.lua
+Host.lua
+GroupSwap.lua
+Swap.lua
+Net_LayerSwap.lua
+Net_AutoLayer.lua
+Net_VoidNet.lua
+Net_FLH.lua
+UI.lua
+Minimap.lua
+Options.lua
