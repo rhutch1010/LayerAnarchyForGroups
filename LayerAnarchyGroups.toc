@@ -4,6 +4,7 @@
 ## Author: rhutch1010 (fork of Layer Anarchy by srhinos)
 ## Version: @project-version@
 ## X-License: GPL-3.0
+## X-Curse-Project-ID: 1881003
 ## SavedVariables: LayerAnarchyGroupsDB
 ## AddonCompartmentFunc: LayerAnarchyGroups_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: LayerAnarchyGroups_OnAddonCompartmentEnter
