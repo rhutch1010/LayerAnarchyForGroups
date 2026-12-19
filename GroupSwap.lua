@@ -425,7 +425,12 @@ end
 function GroupSwap.Start(targetRec)
     if GroupSwap.IsInstanceGroup() then
         LA.Flash(L.GROUP_ERR_INSTANCE_GROUP, nil, 4, "fail")
-        return false
+        return true
+    end
+
+    if not UnitIsGroupLeader("player") then
+        LA.Flash(L.GROUP_ERR_NOT_LEADER, nil, 4, "fail")
+        return true
     end
 
     local others = getOtherMembers()

@@ -12,6 +12,7 @@ local L = {
     -- Group swap chat & status strings
     GROUP_ANNOUNCE = "[LayerAnarchyGroups] Switching layers! Disbanding briefly — I will re-invite everyone once on the new layer.",
     GROUP_ERR_INSTANCE_GROUP = "In an instance group",
+    GROUP_ERR_NOT_LEADER = "Not party leader",
     GROUP_STATUS_DISBANDING = "Disbanding (%d left) – click",
     GROUP_STATUS_KICK_BLOCKED = "Kick blocked – have group leave",
     GROUP_STATUS_NOT_LEADER = "Not leader – ask group to leave",
