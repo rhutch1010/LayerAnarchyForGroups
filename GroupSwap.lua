@@ -14,12 +14,22 @@ local notLeader = false
 local kickBlocked = false
 local pendingTarget = nil
 local disbandTriggeredSwap = false
+local preWhoPending = false
+local preWhoTimer = nil
 local settleUntil = 0
 local settleTimer = nil
 local reinviteStartedAt = 0
 local inviteTimers = {}
 
 local NOTICE = { text = "", tone = "swap", buttons = {} }
+
+local function cancelPreWhoTimer()
+    if preWhoTimer and preWhoTimer.Cancel then
+        preWhoTimer:Cancel()
+    end
+    preWhoTimer = nil
+    preWhoPending = false
+end
 
 local function cancelSettleTimer()
     if settleTimer and settleTimer.Cancel then
@@ -301,6 +311,7 @@ local function beginRealSwap()
     if disbandTriggeredSwap then
         return
     end
+    cancelPreWhoTimer()
     disbandTriggeredSwap = true
     phase = "swapping"
     notLeader = false
@@ -313,6 +324,53 @@ local function beginRealSwap()
         LA.Swap.Start()
     end
     LA.Refresh()
+end
+
+-- Pre-warm LayerSwap's /who query inside the user's hardware click (C_FriendList.SendWho
+-- cannot run later from an async GROUP_LEFT timer; Net_LayerSwap caches who.last for 10s).
+local function preWarmWho()
+    if not LA.Who then
+        return
+    end
+    local zone = LA.ZoneMapID and LA.ZoneMapID()
+    if not zone then
+        return
+    end
+    cancelPreWhoTimer()
+    preWhoPending = true
+    LA.Who(zone, function()
+        preWhoPending = false
+        if preWhoTimer and preWhoTimer.Cancel then
+            preWhoTimer:Cancel()
+        end
+        preWhoTimer = nil
+        if phase == "disbanding" and not IsInGroup() then
+            beginRealSwap()
+        end
+    end)
+    -- Safety cap so we never stall waiting on /who if it is on cooldown or slow
+    preWhoTimer = C_Timer.NewTimer(1.5, function()
+        preWhoTimer = nil
+        preWhoPending = false
+        if phase == "disbanding" and not IsInGroup() then
+            beginRealSwap()
+        end
+    end)
+end
+
+local function scheduleSwapAfterDisband()
+    if phase ~= "disbanding" or IsInGroup() or disbandTriggeredSwap then
+        return
+    end
+    if preWhoPending then
+        -- Wait briefly for pre-warmed /who results to populate who.last (capped by preWhoTimer)
+        return
+    end
+    C_Timer.After(0.35, function()
+        if phase == "disbanding" and not IsInGroup() then
+            beginRealSwap()
+        end
+    end)
 end
 
 function GroupSwap.IsInstanceGroup()
@@ -334,6 +392,7 @@ function GroupSwap.HasSaved()
 end
 
 function GroupSwap.Clear(silent)
+    cancelPreWhoTimer()
     cancelInviteTimers()
     phase = nil
     notLeader = false
@@ -351,6 +410,7 @@ function GroupSwap.Clear(silent)
 end
 
 function GroupSwap.Cancel()
+    cancelPreWhoTimer()
     cancelInviteTimers()
     phase = nil
     notLeader = false
@@ -451,6 +511,8 @@ function GroupSwap.Start(targetRec)
     disbandTriggeredSwap = false
 
     LA.Print(string.format(L.GROUP_PRINT_SAVED, #others))
+    -- Trigger /who FIRST inside this hardware click before disbanding so LayerSwap has live zone players cached
+    preWarmWho()
     announceDisband()
 
     local outcome = stepDisband(false)
@@ -458,7 +520,7 @@ function GroupSwap.Start(targetRec)
         notLeader = true
         LA.Print(L.GROUP_PRINT_NOT_LEADER)
     elseif outcome == "solo" then
-        beginRealSwap()
+        scheduleSwapAfterDisband()
         return true
     end
 
@@ -469,9 +531,10 @@ end
 -- Returns true if GroupSwap consumed the primary Swap click
 function GroupSwap.HandleClick()
     if phase == "disbanding" then
+        preWarmWho()
         local outcome = stepDisband(notLeader or kickBlocked)
         if outcome == "solo" then
-            beginRealSwap()
+            scheduleSwapAfterDisband()
         elseif outcome == "not_leader" then
             notLeader = true
             LA.Print(L.GROUP_PRINT_NOT_LEADER)
@@ -698,11 +761,7 @@ end
 
 local function onGroupLeft()
     if phase == "disbanding" and not IsInGroup() then
-        C_Timer.After(0.35, function()
-            if phase == "disbanding" and not IsInGroup() then
-                beginRealSwap()
-            end
-        end)
+        scheduleSwapAfterDisband()
     elseif phase == "settling" and not IsInGroup() and settleUntil == 0 then
         -- Left host group right after finish("moved"); start settle countdown now
         beginSettleCountdown()
@@ -712,11 +771,7 @@ end
 local function onRoster()
     if phase == "disbanding" then
         if not IsInGroup() then
-            C_Timer.After(0.35, function()
-                if phase == "disbanding" and not IsInGroup() then
-                    beginRealSwap()
-                end
-            end)
+            scheduleSwapAfterDisband()
         else
             LA.Refresh()
         end

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+- **Fixed LayerSwap finding 0 hosts after group disband:** `C_FriendList.SendWho` requires a hardware click, so starting the swap from an async `GROUP_LEFT` timer caused LayerSwap's zone `/who` lookup to fail. `GroupSwap` now pre-warms `LA.Who()` directly inside your Swap/Kick click so `Net_LayerSwap` immediately hits its 10-second `/who` cache and asks all live hosts in your zone.
+- Ensured `Net_LayerSwap` still offers the **Search more** button if `/who` is ever on cooldown or returns empty.
+
 ## 0.2.1
 - Fixed group swap checking `UnitIsGroupLeader("player")` **before** saving the roster or posting any party/raid announcement messages; clicking Swap while not the group leader now flashes `"Not party leader"` without sending chat messages or starting a disband.
 - Fixed instance/LFG group error flash being overwritten by `"In a group"`.

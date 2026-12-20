@@ -9,7 +9,7 @@
     powershell -ExecutionPolicy Bypass -File .\scripts\package.ps1 -Version 0.2.0 -DeployPath "D:\World of Warcraft\_forever_\Interface\AddOns"
 #>
 param(
-    [string]$Version = "0.2.1",
+    [string]$Version = "0.2.2",
     [string]$DeployPath = ""
 )
 

@@ -37,7 +37,7 @@ echo Deploying LayerAnarchyGroups to:
 echo   %ADDONS_DIR%\LayerAnarchyGroups
 echo.
 
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\package.ps1" -Version 0.2.1 -DeployPath "%ADDONS_DIR%"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\package.ps1" -Version 0.2.2 -DeployPath "%ADDONS_DIR%"
 if errorlevel 1 (
     echo.
     echo [ERROR] Deployment failed.

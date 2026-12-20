@@ -328,7 +328,7 @@ end
 local function searched(st, names)
   if not live(st) then return end
   st.searching = false
-  st.more = names ~= nil and who.round ~= 0
+  st.more = (names == nil) or (who.round ~= 0)
   newBatch(st, names and hostsFirst(names) or knownHosts(st.zone))
 end
 
