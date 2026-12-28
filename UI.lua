@@ -69,6 +69,8 @@ local OPTIONS = {
     .. "know you will re-invite them." },
   { "Auto re-invite group", "groupAutoReinvite", "Automatically invite saved members once moved to the new layer. You can "
     .. "always click Re-invite to retry." },
+  { "Pre-swap safety check", "groupSafetyCheck", "Before disbanding a group, warn if you are in combat or any teammate "
+    .. "is in combat, dead, offline, flying, or in another zone. Press Swap again to override." },
   { "Host for others", "help", "Invite players who ask to swap to your layer through the layer networks. Hosting pauses "
     .. "in instances, during your own swap and while you're in a group." },
   { "Host while flying", "hostWhileFlying", "Keep hosting on a flight path. Off: hosting pauses until you land." },

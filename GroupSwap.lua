@@ -7,6 +7,7 @@ LA.GroupSwap = GroupSwap
 
 local SAVED_TTL = 15 * 60
 local INVITE_STAGGER = 0.35
+local SAFETY_CONFIRM_FOR = 6
 
 -- phases: nil | "disbanding" | "swapping" | "settling" | "bounced" | "reinviting"
 local phase = nil
@@ -20,8 +21,21 @@ local settleUntil = 0
 local settleTimer = nil
 local reinviteStartedAt = 0
 local inviteTimers = {}
+local safetyUntil = 0
+local safetyTarget = nil
+local safetySummary = nil
 
 local NOTICE = { text = "", tone = "swap", buttons = {} }
+
+local function isSafetyConfirming()
+    return safetyUntil > GetTime()
+end
+
+local function clearSafetyConfirm()
+    safetyUntil = 0
+    safetyTarget = nil
+    safetySummary = nil
+end
 
 local function cancelPreWhoTimer()
     if preWhoTimer and preWhoTimer.Cancel then
@@ -112,6 +126,98 @@ local function getOtherMembers()
         end
     end
     return list
+end
+
+local function unitHazard(unit, myZone)
+    if UnitIsConnected and LA.Safe(UnitIsConnected(unit)) == false then
+        return L.GROUP_WARN_OFFLINE
+    end
+    if UnitAffectingCombat and LA.Safe(UnitAffectingCombat(unit)) == true then
+        return L.GROUP_WARN_COMBAT
+    end
+    if UnitIsDeadOrGhost and LA.Safe(UnitIsDeadOrGhost(unit)) == true then
+        if not (UnitIsFeignDeath and LA.Safe(UnitIsFeignDeath(unit)) == true) then
+            return L.GROUP_WARN_DEAD
+        end
+    end
+    if UnitOnTaxi and LA.Safe(UnitOnTaxi(unit)) == true then
+        return L.GROUP_WARN_FLYING
+    end
+    if myZone and C_Map and C_Map.GetBestMapForUnit then
+        local raw = LA.Safe(C_Map.GetBestMapForUnit(unit))
+        local uZone = raw and LA.ZoneOf and LA.ZoneOf(raw)
+        if uZone and uZone ~= myZone then
+            return L.GROUP_WARN_ZONE
+        end
+    end
+    return nil
+end
+
+local function scanGroupHazards()
+    local hazards, seen = {}, {}
+    local me = LA.MyKey()
+    local myZone = LA.ZoneMapID and LA.ZoneMapID() or nil
+
+    if UnitAffectingCombat and LA.Safe(UnitAffectingCombat("player")) == true then
+        hazards[#hazards + 1] = { short = L.GROUP_WARN_YOU, reason = L.GROUP_WARN_COMBAT }
+    end
+
+    local inRaid = IsInRaid()
+    local prefix = inRaid and "raid" or "party"
+    local count = inRaid and GetNumGroupMembers() or math.max(GetNumSubgroupMembers and GetNumSubgroupMembers() or 4, 4)
+
+    for i = 1, count do
+        local unit = prefix .. i
+        if UnitExists(unit) and not UnitIsUnit(unit, "player") then
+            local full, short = safeUnitFullName(unit)
+            local key = LA.NameKey(full)
+            if full and key and key ~= me and not seen[key] then
+                seen[key] = true
+                local reason = unitHazard(unit, myZone)
+                if reason then
+                    hazards[#hazards + 1] = { short = short or LA.Bare(full), reason = reason }
+                end
+            end
+        end
+    end
+    return hazards
+end
+
+local function formatHazardSummary(hazards)
+    if #hazards == 0 then
+        return ""
+    end
+    if #hazards == 1 then
+        return string.format(L.GROUP_WARN_ONE, hazards[1].short, hazards[1].reason)
+    end
+    local reasons, seenReason = {}, {}
+    for i = 1, #hazards do
+        local r = hazards[i].reason
+        if not seenReason[r] then
+            seenReason[r] = true
+            reasons[#reasons + 1] = r
+        end
+    end
+    local reasonText
+    if #reasons <= 2 then
+        reasonText = table.concat(reasons, ", ")
+    else
+        reasonText = reasons[1] .. ", " .. reasons[2] .. "..."
+    end
+    return string.format(L.GROUP_WARN_MANY, #hazards, reasonText)
+end
+
+local function formatHazardDetails(hazards)
+    local parts = {}
+    local limit = math.min(#hazards, 6)
+    for i = 1, limit do
+        parts[i] = hazards[i].short .. " (" .. hazards[i].reason .. ")"
+    end
+    local text = table.concat(parts, ", ")
+    if #hazards > limit then
+        text = text .. " +" .. (#hazards - limit)
+    end
+    return text
 end
 
 local function getSaved()
@@ -394,6 +500,7 @@ end
 function GroupSwap.Clear(silent)
     cancelPreWhoTimer()
     cancelInviteTimers()
+    clearSafetyConfirm()
     phase = nil
     notLeader = false
     kickBlocked = false
@@ -412,6 +519,7 @@ end
 function GroupSwap.Cancel()
     cancelPreWhoTimer()
     cancelInviteTimers()
+    clearSafetyConfirm()
     phase = nil
     notLeader = false
     kickBlocked = false
@@ -484,18 +592,40 @@ end
 
 function GroupSwap.Start(targetRec)
     if GroupSwap.IsInstanceGroup() then
+        clearSafetyConfirm()
         LA.Flash(L.GROUP_ERR_INSTANCE_GROUP, nil, 4, "fail")
         return true
     end
 
     if not UnitIsGroupLeader("player") then
+        clearSafetyConfirm()
         LA.Flash(L.GROUP_ERR_NOT_LEADER, nil, 4, "fail")
         return true
     end
 
     local others = getOtherMembers()
     if #others == 0 then
+        clearSafetyConfirm()
         return false
+    end
+
+    local targetKey = targetRec or false
+    local alreadyConfirmed = isSafetyConfirming() and (safetyTarget == targetKey)
+    clearSafetyConfirm()
+
+    if LA.Setting("groupSafetyCheck") and not alreadyConfirmed then
+        local hazards = scanGroupHazards()
+        if #hazards > 0 then
+            safetyUntil = GetTime() + SAFETY_CONFIRM_FOR
+            safetyTarget = targetKey
+            safetySummary = formatHazardSummary(hazards)
+            LA.ClearFlash()
+            LA.Print(string.format(L.GROUP_PRINT_SAFETY_WARN, formatHazardDetails(hazards), SAFETY_CONFIRM_FOR))
+            LA.Log("groupswap", "safety-warn", safetySummary)
+            LA.WakeIn(SAFETY_CONFIRM_FOR)
+            LA.Refresh()
+            return true
+        end
     end
 
     cancelInviteTimers()
@@ -551,6 +681,9 @@ function GroupSwap.HandleClick()
         LA.Swap.Start()
         LA.Refresh()
         return true
+    elseif phase == nil and isSafetyConfirming() then
+        local rec = (safetyTarget ~= false) and safetyTarget or nil
+        return GroupSwap.Start(rec)
     end
     return false
 end
@@ -724,6 +857,25 @@ function GroupSwap.View(v)
         return true
     end
 
+    if isSafetyConfirming() then
+        if not IsInGroup() then
+            clearSafetyConfirm()
+            return false
+        end
+        local left = math.max(0, safetyUntil - GetTime())
+        v.tone, v.border = "warn", "fail"
+        v.status = safetySummary or L.GROUP_WARN_FALLBACK
+        v.swapText = L.GROUP_BTN_SWAP_ANYWAY
+        v.swapWarn = true
+        NOTICE.text = L.GROUP_WARN_CONFIRM_NOTICE
+        NOTICE.tone = "warn"
+        wipe(NOTICE.buttons)
+        NOTICE.buttons[1] = CANCEL_BTN
+        v.notice = NOTICE
+        LA.WakeIn(left)
+        return true
+    end
+
     return false
 end
 
@@ -760,6 +912,10 @@ local function matchSystemName(msg, fmt)
 end
 
 local function onGroupLeft()
+    if isSafetyConfirming() and not IsInGroup() then
+        clearSafetyConfirm()
+        LA.Refresh()
+    end
     if phase == "disbanding" and not IsInGroup() then
         scheduleSwapAfterDisband()
     elseif phase == "settling" and not IsInGroup() and settleUntil == 0 then

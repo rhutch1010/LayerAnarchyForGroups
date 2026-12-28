@@ -4,7 +4,7 @@ LA.VERSION = C_AddOns.GetAddOnMetadata(ADDON, "Version")
 local TITLE = "|cffe8cc6aLayer Anarchy Groups|r"
 local DEFAULTS = {
   help = true, hostWhileFlying = true, hostWhileQueued = false, auto = true, autoLeave = true, safeMode = true, sound = false, askAutoLayer = true, invitesPerHour = 0,
-  groupSwap = true, groupAnnounce = true, groupAutoReinvite = true, groupSettleSeconds = 7,
+  groupSwap = true, groupAnnounce = true, groupAutoReinvite = true, groupSafetyCheck = true, groupSettleSeconds = 7,
   locked = false, scale = 1, opacity = 1, minimized = false, hidden = false, statsWindow = "hour", minimap = false,
 }
 local UNDEFAULTED = { point = true }

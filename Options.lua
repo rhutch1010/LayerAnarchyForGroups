@@ -41,6 +41,7 @@ local function RegisterSettings()
     AddBoolProxy("GROUP_SWAP", "groupSwap", L.OPT_GROUP_SWAP, L.OPT_GROUP_SWAP_TIP, true)
     AddBoolProxy("GROUP_ANNOUNCE", "groupAnnounce", L.OPT_GROUP_ANNOUNCE, L.OPT_GROUP_ANNOUNCE_TIP, true)
     AddBoolProxy("GROUP_AUTO_REINVITE", "groupAutoReinvite", L.OPT_GROUP_AUTO_REINVITE, L.OPT_GROUP_AUTO_REINVITE_TIP, true)
+    AddBoolProxy("GROUP_SAFETY", "groupSafetyCheck", L.OPT_GROUP_SAFETY, L.OPT_GROUP_SAFETY_TIP, true)
     if Settings.CreateSlider and Settings.CreateSliderOptions then
         local settleSetting = Settings.RegisterProxySetting(
             category,

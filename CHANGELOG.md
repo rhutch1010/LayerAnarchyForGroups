@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+- **Added Pre-Swap Safety Checks (enabled by default):** Before disbanding a group, `LayerAnarchyGroups` now scans for conditions that commonly cause pull-backs or failed phasing — you in combat, or any teammate **offline**, **in combat**, **dead/ghost** (ignoring Hunter Feign Death), **on a flight path**, or **in another zone**.
+- If any hazard is detected, the first click shows an amber warning in the widget (`<Name>: <reason>` / `<N> busy: ...`) with a 6-second **Swap anyway** confirmation (plus a **Cancel** button) and prints the full list to chat without disbanding or announcing. Clicking **Swap anyway** within 6 seconds overrides the warning and proceeds normally.
+- Added **Pre-swap safety check** toggle to both the widget's gear Options drawer and Blizzard Settings (**Options → AddOns → Layer Anarchy Groups**).
+- Added [docs/ROADMAP.md](docs/ROADMAP.md) tracking future upgrade ideas.
+
 ## 0.2.2
 - **Fixed LayerSwap finding 0 hosts after group disband:** `C_FriendList.SendWho` requires a hardware click, so starting the swap from an async `GROUP_LEFT` timer caused LayerSwap's zone `/who` lookup to fail. `GroupSwap` now pre-warms `LA.Who()` directly inside your Swap/Kick click so `Net_LayerSwap` immediately hits its 10-second `/who` cache and asks all live hosts in your zone.
 - Ensured `Net_LayerSwap` still offers the **Search more** button if `/who` is ever on cooldown or returns empty.
