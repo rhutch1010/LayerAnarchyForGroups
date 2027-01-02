@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+- **Code quality cleanup (WoW Forever native APIs):** Removed 7 deprecated legacy global fallbacks (`InviteUnit`, `ConvertToRaid`, `SendChatMessage`, `LeaveParty`, `UninviteUnit`) in `GroupSwap.lua` so all party/chat actions call the modern WoW Forever `C_PartyInfo.*` and `C_ChatInfo.*` APIs directly.
+- Removed unused `Libs/LibStub/tests/` files from the repository.
+
 ## 0.2.3
 - **Added Pre-Swap Safety Checks (enabled by default):** Before disbanding a group, `LayerAnarchyGroups` now scans for conditions that commonly cause pull-backs or failed phasing — you in combat, or any teammate **offline**, **in combat**, **dead/ghost** (ignoring Hunter Feign Death), **on a flight path**, or **in another zone**.
 - If any hazard is detected, the first click shows an amber warning in the widget (`<Name>: <reason>` / `<N> busy: ...`) with a 6-second **Swap anyway** confirmation (plus a **Cancel** button) and prints the full list to chat without disbanding or announcing. Clicking **Swap anyway** within 6 seconds overrides the warning and proceeds normally.

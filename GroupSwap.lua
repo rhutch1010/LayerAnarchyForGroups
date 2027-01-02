@@ -313,15 +313,10 @@ local function inviteOne(m)
     if not m or m.status == "joined" then
         return false
     end
-    if C_PartyInfo and C_PartyInfo.CanInvite and not C_PartyInfo.CanInvite() then
+    if not C_PartyInfo.CanInvite() then
         return false
     end
-    local ok = false
-    if C_PartyInfo and C_PartyInfo.InviteUnit then
-        ok = pcall(C_PartyInfo.InviteUnit, m.name)
-    elseif InviteUnit then
-        ok = pcall(InviteUnit, m.name)
-    end
+    local ok = pcall(C_PartyInfo.InviteUnit, m.name)
     if ok then
         m.status = "invited"
         return true
@@ -337,12 +332,7 @@ local function convertToRaid()
     if not IsInGroup() or GetNumGroupMembers() < 2 then
         return false
     end
-    if C_PartyInfo and C_PartyInfo.ConvertToRaid then
-        return pcall(C_PartyInfo.ConvertToRaid)
-    elseif ConvertToRaid then
-        return pcall(ConvertToRaid)
-    end
-    return false
+    return pcall(C_PartyInfo.ConvertToRaid)
 end
 
 local function announceDisband()
@@ -350,11 +340,7 @@ local function announceDisband()
         return
     end
     local chatType = IsInRaid() and "RAID" or "PARTY"
-    if C_ChatInfo and C_ChatInfo.SendChatMessage then
-        pcall(C_ChatInfo.SendChatMessage, L.GROUP_ANNOUNCE, chatType)
-    elseif SendChatMessage then
-        pcall(SendChatMessage, L.GROUP_ANNOUNCE, chatType)
-    end
+    pcall(C_ChatInfo.SendChatMessage, L.GROUP_ANNOUNCE, chatType)
 end
 
 local function stepDisband(forceLeave)
@@ -363,21 +349,13 @@ local function stepDisband(forceLeave)
     end
     local n = GetNumGroupMembers()
     if n <= 2 and not IsInRaid() then
-        if C_PartyInfo and C_PartyInfo.LeaveParty then
-            pcall(C_PartyInfo.LeaveParty)
-        elseif LeaveParty then
-            pcall(LeaveParty)
-        end
+        pcall(C_PartyInfo.LeaveParty)
         return "leaving", 0
     end
 
     if not UnitIsGroupLeader("player") or kickBlocked then
         if forceLeave then
-            if C_PartyInfo and C_PartyInfo.LeaveParty then
-                pcall(C_PartyInfo.LeaveParty)
-            elseif LeaveParty then
-                pcall(LeaveParty)
-            end
+            pcall(C_PartyInfo.LeaveParty)
             return "leaving", n - 1
         end
         return kickBlocked and "blocked" or "not_leader", n - 1
@@ -385,11 +363,7 @@ local function stepDisband(forceLeave)
 
     local others = getOtherMembers()
     if #others == 0 then
-        if C_PartyInfo and C_PartyInfo.LeaveParty then
-            pcall(C_PartyInfo.LeaveParty)
-        elseif LeaveParty then
-            pcall(LeaveParty)
-        end
+        pcall(C_PartyInfo.LeaveParty)
         return "leaving", 0
     end
 
@@ -397,16 +371,13 @@ local function stepDisband(forceLeave)
     -- If Forever only processes one per hardware event, remaining members stay in the group
     -- and subsequent clicks on Kick (N) remove the rest.
     LA.Print(string.format(L.GROUP_PRINT_KICKING, #others))
-    local uninviteFn = (C_PartyInfo and C_PartyInfo.UninviteUnit) or UninviteUnit
     for i = #others, 1, -1 do
         local target = others[i]
         LA.Log("groupswap", "uninvite", target.name)
-        if uninviteFn then
-            local ok, err = pcall(uninviteFn, target.name)
-            if not ok then
-                LA.Log("error", "uninvite", target.name, err)
-                LA.Print(string.format(L.GROUP_PRINT_KICK_ERR, target.short, tostring(err)))
-            end
+        local ok, err = pcall(C_PartyInfo.UninviteUnit, target.name)
+        if not ok then
+            LA.Log("error", "uninvite", target.name, err)
+            LA.Print(string.format(L.GROUP_PRINT_KICK_ERR, target.short, tostring(err)))
         end
     end
 
